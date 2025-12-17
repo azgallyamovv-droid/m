@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>…</title>
+
+  <style>
+    :root {
+      --pink1: #fff1f6;
+      --pink2: #fde2ea;
+      --pink3: #f7b6c8;
+      --pink4: #f3a8bd;
+      --text: #5a2a3a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      background: linear-gradient(120deg, var(--pink1), var(--pink2), var(--pink1));
+      background-size: 400% 400%;
+      animation: bgMove 18s ease infinite;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.6s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ===== VIDEO ===== */
+    .video-screen video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,241,246,0);
+      transition: background 3s ease;
+    }
+
+    .overlay.fade {
+      background: rgba(255,241,246,0.92);
+    }
+
+    .start-btn {
+      padding: 18px 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pink4);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 12px 45px rgba(243,168,189,0.65);
+      animation: breathe 2.6s ease-in-out infinite;
+      transition: opacity 0.8s ease;
+    }
+
+    .start-btn.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes breathe {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== TEXT ===== */
+    .text-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+      color: var(--text);
+      background: radial-gradient(
+        circle at top,
+        rgba(247,182,200,0.3),
+        rgba(255,241,246,0.95)
+      );
+    }
+
+    .text {
+      max-width: 520px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.9;
+    }
+
+    .line {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: appear 1s ease forwards;
+    }
+
+    .line:nth-child(1) { animation-delay: 0.6s; }
+    .line:nth-child(2) { animation-delay: 1.8s; }
+    .line:nth-child(3) { animation-delay: 3s; }
+    .line:nth-child(4) { animation-delay: 4.2s; }
+    .line:nth-child(5) { animation-delay: 5.4s; }
+    .line:nth-child(6) { animation-delay: 6.6s; }
+
+    @keyframes appear {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .divider {
+      width: 44px;
+      height: 2px;
+      background: rgba(243,168,189,0.7);
+      margin: 30px auto 36px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: appear 1s ease forwards;
+      animation-delay: 3.8s;
+    }
+
+    .line:last-of-type {
+      color: #7a344b;
+      font-weight: 500;
+    }
+
+    .replay {
+      margin-top: 48px;
+      padding: 16px 42px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pink4);
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 32px rgba(243,168,189,0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2.6s ease;
+    }
+
+    .replay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- VIDEO -->
+  <section class="screen video-screen active" id="videoScreen">
+    <video id="video" controls>
+      <source src="video.mp4" type="video/mp4" />
+    </video>
+
+    <div class="overlay" id="overlay">
+      <button class="start-btn" id="startBtn" onclick="startVideo()">Смотреть</button>
+    </div>
+  </section>
+
+  <!-- TEXT -->
+  <section class="screen text-screen" id="textScreen">
+    <div class="text">
+
+      <div class="line">Я не хочу прятать это между строк.</div>
+      <div class="line">И не хочу оставлять недосказанность.</div>
+      <div class="line">Мне действительно важно то, что между нами есть.</div>
+
+      <div class="divider"></div>
+
+      <div class="line">Мне спокойно, когда я думаю о тебе.</div>
+      <div class="line">И я не хочу делать вид, что это не важно.</div>
+
+      <button class="replay" id="replayBtn" onclick="replay()">Пересмотреть</button>
+    </div>
+  </section>
+
+  <script>
+    const video = document.getElementById('video');
+    const videoScreen = document.getElementById('videoScreen');
+    const textScreen = document.getElementById('textScreen');
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('startBtn');
+    const replayBtn = document.getElementById('replayBtn');
+
+    function startVideo() {
+      video.play();
+      startBtn.classList.add('hide');
+    }
+
+    video.addEventListener('ended', () => {
+      overlay.classList.add('fade');
+
+      setTimeout(() => {
+        videoScreen.classList.remove('active');
+        textScreen.classList.add('active');
+
+        // 9 секунд тишины
+        setTimeout(() => {
+          replayBtn.classList.add('show');
+        }, 6000);
+
+      }, 1400);
+    });
+
+    function replay() {
+      overlay.classList.remove('fade');
+      replayBtn.classList.remove('show');
+      startBtn.classList.remove('hide');
+      textScreen.classList.remove('active');
+      videoScreen.classList.add('active');
+      video.currentTime = 0;
+    }
+  </script>
+
+</body>
+</html>
